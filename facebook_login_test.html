@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Login Test - Campix AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .login-section {
+            margin-bottom: 30px;
+        }
+
+        .facebook-btn {
+            background: #1877f2;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .facebook-btn:hover {
+            background: #166fe5;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(24, 119, 242, 0.3);
+        }
+
+        .facebook-btn:active {
+            transform: translateY(0);
+        }
+
+        .facebook-icon {
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1877f2;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #999;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .divider span {
+            padding: 0 15px;
+            font-size: 14px;
+        }
+
+        .manual-input {
+            margin-top: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .response-section {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .response-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .response-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .response-content {
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .loading {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: #424242;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+            color: #424242;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            background: #ccc;
+        }
+
+        .status-indicator.ready {
+            background: #4caf50;
+        }
+
+        .status-indicator.loading {
+            background: #ff9800;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .sdk-status {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">C</div>
+        <h1>Campix AI</h1>
+        <p class="subtitle">Test Facebook OAuth Login</p>
+
+        <div class="info-box">
+            <h3>Testing Instructions:</h3>
+            <p>This page tests the Facebook OAuth login functionality with your Django backend.</p>
+            <ul>
+                <li>Use the Facebook Login button for OAuth flow</li>
+                <li>Or manually test with authorization code or access token</li>
+                <li>Check the response section for results</li>
+                <li><strong>Note:</strong> Facebook Login requires HTTPS (except on localhost)</li>
+            </ul>
+        </div>
+
+        <div class="sdk-status" id="sdkStatus">
+            <div class="status-indicator loading" id="statusIndicator"></div>
+            <span id="statusText">Initializing Facebook SDK...</span>
+        </div>
+
+        <div class="login-section">
+            <button class="facebook-btn" onclick="initiateFacebookLogin()">
+                <div class="facebook-icon">f</div>
+                Continue with Facebook
+            </button>
+        </div>
+
+        <div class="divider">
+            <span>OR</span>
+        </div>
+
+        <div class="manual-input">
+            <div class="input-group">
+                <label for="authorization_code">Authorization Code:</label>
+                <input type="text" id="authorization_code" placeholder="Enter Facebook authorization code">
+            </div>
+            
+            <div class="divider">
+                <span>OR</span>
+            </div>
+            
+            <div class="input-group">
+                <label for="access_token">Access Token:</label>
+                <input type="text" id="access_token" placeholder="Enter Facebook access token">
+            </div>
+            
+            <button class="submit-btn" onclick="testManualLogin()">Test Login</button>
+        </div>
+
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+
+        <div class="response-section" id="responseSection">
+            <div class="response-content" id="responseContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Facebook App Configuration
+        const FB_APP_ID = 'YOUR_FACEBOOK_APP_ID'; // Replace with your actual Facebook App ID
+        const REDIRECT_URI = window.location.origin + '/facebook-callback'; // Adjust as needed
+        const API_BASE_URL = 'http://localhost:8000'; // Adjust to your Django backend URL
+
+        // Track if Facebook SDK is ready
+        let fbSDKReady = false;
+
+        // Initialize Facebook SDK
+        window.fbAsyncInit = function() {
+            FB.init({
+                appId: FB_APP_ID,
+                cookie: true,
+                xfbml: true,
+                version: 'v18.0'
+            });
+            
+            // Mark SDK as ready
+            fbSDKReady = true;
+            console.log('Facebook SDK initialized successfully');
+            
+            // Update UI status
+            updateSDKStatus(true);
+        };
+
+        // Load Facebook SDK
+        (function(d, s, id) {
+            var js, fjs = d.getElementsByTagName(s)[0];
+            if (d.getElementById(id)) return;
+            js = d.createElement(s); js.id = id;
+            js.src = "https://connect.facebook.net/en_US/sdk.js";
+            fjs.parentNode.insertBefore(js, fjs);
+        }(document, 'script', 'facebook-jssdk'));
+
+        // Set a timeout to detect if SDK fails to load
+        setTimeout(function() {
+            if (!fbSDKReady) {
+                updateSDKStatus(false);
+                const statusText = document.getElementById('statusText');
+                statusText.textContent = 'Facebook SDK failed to load. Please refresh the page.';
+                console.error('Facebook SDK failed to initialize within timeout');
+            }
+        }, 10000); // 10 second timeout
+
+        function updateSDKStatus(isReady) {
+            const statusIndicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            
+            if (isReady) {
+                statusIndicator.className = 'status-indicator ready';
+                statusText.textContent = 'Facebook SDK Ready ✓';
+            } else {
+                statusIndicator.className = 'status-indicator loading';
+                statusText.textContent = 'Initializing Facebook SDK...';
+            }
+        }
+
+        function initiateFacebookLogin() {
+            // Check if we're on HTTPS
+            if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost'
+                && window.location.hostname !== '127.0.0.1'
+            ) {
+                showResponse('Facebook Login requires HTTPS. Please use HTTPS or localhost for testing.', 'error');
+                return;
+            }
+            
+            // Check if Facebook SDK is ready
+            if (!fbSDKReady || typeof FB === 'undefined') {
+                showResponse('Facebook SDK not ready yet. Please wait a moment and try again.', 'error');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                // Request permissions and get authorization code
+                FB.login(function(response) {
+                    showLoading(false);
+                    
+                    if (response.authResponse) {
+                        const accessToken = response.authResponse.accessToken;
+                        console.log('Facebook login successful, access token:', accessToken);
+                        
+                        // Test the login with the access token
+                        testFacebookLogin(null, accessToken);
+                    } else {
+                        if (response.status === 'not_authorized') {
+                            showResponse('Facebook login was not authorized. User cancelled the permission request.', 'error');
+                        } else {
+                            showResponse('Facebook login failed. Please try again.', 'error');
+                        }
+                    }
+                }, {
+                    scope: 'email,public_profile',
+                    return_scopes: true
+                });
+            } catch (error) {
+                showLoading(false);
+                showResponse(`Facebook login error: ${error.message}`, 'error');
+                console.error('Facebook login error:', error);
+            }
+        }
+
+        function testManualLogin() {
+            const authorizationCode = document.getElementById('authorization_code').value.trim();
+            const accessToken = document.getElementById('access_token').value.trim();
+            
+            if (!authorizationCode && !accessToken) {
+                showResponse('Please provide either authorization code or access token.', 'error');
+                return;
+            }
+            
+            testFacebookLogin(authorizationCode, accessToken);
+        }
+
+        function testFacebookLogin(authorizationCode, accessToken) {
+            showLoading(true);
+            
+            const requestData = {};
+            if (authorizationCode) {
+                requestData.authorization_code = authorizationCode;
+            }
+            if (accessToken) {
+                requestData.access_token = accessToken;
+            }
+            
+            fetch(`${API_BASE_URL}/api/accounts/facebook-login/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    showResponse(JSON.stringify(data, null, 2), 'success');
+                } else {
+                    showResponse(JSON.stringify(data, null, 2), 'error');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showResponse(`Error: ${error.message}`, 'error');
+            });
+        }
+
+        function showLoading(show) {
+            const loading = document.querySelector('.loading');
+            loading.style.display = show ? 'block' : 'none';
+        }
+
+        function showResponse(content, type) {
+            const responseSection = document.getElementById('responseSection');
+            const responseContent = document.getElementById('responseContent');
+            
+            responseContent.textContent = content;
+            responseSection.className = `response-section response-${type}`;
+            responseSection.style.display = 'block';
+            
+            // Scroll to response
+            responseSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Clear response when starting new request
+        function clearResponse() {
+            const responseSection = document.getElementById('responseSection');
+            responseSection.style.display = 'none';
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Clear response when inputs change
+            document.getElementById('authorization_code').addEventListener('input', clearResponse);
+            document.getElementById('access_token').addEventListener('input', clearResponse);
+        });
+    </script>
+</body>
+</html> 
